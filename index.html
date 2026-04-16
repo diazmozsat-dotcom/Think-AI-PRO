@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Think AI Pro | Unified Art Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #080808; /* Deep black for focus */
+            --panel-color: #121212; /* Secondary panels */
+            --accent-color: #ff9000; /* Diaz Ecosystem Orange */
+            --border-color: #2a2a2a; /* Subtle borders */
+            --text-main: #ffffff;
+            --text-dim: #a0a0a0;
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%;
+            background-color: var(--bg-color);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+            overflow: hidden; /* No basic scrolling */
+        }
+
+        /* Unified Layout */
+        .app-container {
+            display: flex; flex-direction: column;
+            height: 100vh; max-width: 900px; margin: 0 auto;
+            border-left: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+        }
+
+        /* Professional Header */
+        .header {
+            padding: 18px 25px; display: flex; justify-content: space-between; align-items: center;
+            background: rgba(12, 12, 12, 0.8); backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color); z-index: 10;
+        }
+        .brand { font-size: 1.5rem; font-weight: 600; display: flex; align-items: center; gap: 12px; letter-spacing: -1px; }
+        .brand span { color: var(--accent-color); }
+        .ecosystem-badge { font-size: 0.7rem; text-transform: uppercase; color: var(--text-dim); letter-spacing: 2px;}
+
+        /* Unified Stream (Chat + Images) */
+        #unified-stream {
+            flex: 1; overflow-y: auto; padding: 30px;
+            display: flex; flex-direction: column; gap: 25px;
+            scrollbar-width: thin;
+        }
+        #unified-stream::-webkit-scrollbar { width: 4px; }
+        #unified-stream::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+
+        /* Unified Message Styling */
+        .stream-item { max-width: 85%; padding: 15px 18px; border-radius: 18px; font-size: 0.95rem; line-height: 1.6; word-wrap: break-word; animation: slideIn 0.3s ease-out; position: relative; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .user-item { align-self: flex-end; background: var(--accent-color); color: #000; font-weight: 500; border-bottom-right-radius: 4px; }
+        .ai-item { align-self: flex-start; background: var(--panel-color); border: 1px solid var(--border-color); border-bottom-left-radius: 4px; }
+
+        /* Icon identifiers */
+        .user-item::before { content: "\f007"; font-family: "Font Awesome 6 Free"; font-weight: 900; position: absolute; top: -10px; right: -10px; background: var(--accent-color); color: #000; width: 22px; height: 22px; border-radius: 50%; font-size: 0.7rem; display: flex; align-items: center; justify-content: center; }
+        .ai-item::before { content: "\f54e"; font-family: "Font Awesome 6 Free"; font-weight: 900; position: absolute; top: -10px; left: -10px; background: var(--panel-color); border: 1px solid var(--accent-color); color: var(--accent-color); width: 22px; height: 22px; border-radius: 50%; font-size: 0.7rem; display: flex; align-items: center; justify-content: center; }
+
+        /* Image Display Logic */
+        .image-display-wrapper { width: 100%; margin-top: 15px; border-radius: 12px; border: 1px solid var(--border-color); overflow: hidden; background: #000; display: flex; align-items: center; justify-content: center; position: relative; min-height: 250px; }
+        
+        .ai-image { width: 100%; height: auto; display: block; opacity: 0; transition: opacity 0.5s ease; border-radius: 12px;}
+        .ai-image.visible { opacity: 1; border: 1px solid var(--accent-color); }
+        
+        .loader-overlay { position: absolute; text-align: center; color: var(--accent-color); font-size: 0.85rem;}
+
+        /* Unified Input Hub */
+        .input-hub { padding: 25px; background: var(--bg-color); border-top: 1px solid var(--border-color); }
+        .unified-input-wrapper { display: flex; background: var(--panel-color); border-radius: 30px; padding: 5px 20px; align-items: center; border: 1px solid var(--border-color); transition: 0.3s; }
+        .unified-input-wrapper:focus-within { border-color: var(--accent-color); }
+
+        input { flex: 1; background: transparent; border: none; color: #fff; padding: 12px; font-size: 1rem; outline: none; }
+        input::placeholder { color: #555; }
+        
+        .send-btn { background: none; border: none; color: var(--accent-color); font-size: 1.3rem; cursor: pointer; padding: 5px 10px; }
+        .send-btn:hover { transform: scale(1.1); }
+
+        /* Processing Indicator */
+        .processing-indicator { font-size: 0.8rem; color: var(--accent-color); padding: 0 35px 15px; display: none; }
+        
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="header">
+            <div class="brand"><i class="fas fa-microchip"></i> Think <span>AI</span> PRO</div>
+            <div class="ecosystem-badge">DIAZ Ecosystem</div>
+        </div>
+
+        <div id="unified-stream">
+            <div class="stream-item ai-item">
+                Hello! I am **Think AI PRO**, your advanced Unified Dynamic Art Engine. <br><br>
+                How can I assist you today? Try typing: *"Create a futuristic city in an orange nebula"*.
+            </div>
+        </div>
+
+        <div class="processing-indicator" id="procIndicator"><i class="fas fa-sync fa-spin"></i> Core AI Processing...</div>
+
+        <div class="input-hub">
+            <div class="unified-input-wrapper">
+                <input type="text" id="userInput" placeholder="Ask, draw, generate, picture..." autocomplete="off" onkeypress="handleKeyPress(event)">
+                <button class="send-btn" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const unifiedStream = document.getElementById('unified-stream');
+        const userInput = document.getElementById('userInput');
+        const procIndicator = document.getElementById('procIndicator');
+
+        // Logic to automatically scroll to bottom on new content
+        function scrollToBottom() {
+            unifiedStream.scrollTo({ top: unifiedStream.scrollHeight, behavior: 'smooth' });
+        }
+
+        async function sendMessage() {
+            const val = userInput.value.trim();
+            if (!val) return;
+
+            // 1. Show User's Request
+            appendStreamItem(val, 'user-item');
+            userInput.value = "";
+            procIndicator.style.display = "block"; // Show loading...
+            scrollToBottom();
+
+            // 2. Pro Mode: Image Keyword Detection
+            const artKeywords = ['image', 'photo', 'picture', 'draw', 'generate', 'create', 'paint'];
+            const wantsArt = artKeywords.some(word => val.toLowerCase().includes(word));
+
+            if (wantsArt) {
+                // Stable Image Strategy: Unique Time Seed + Strict Parameters
+                const seed = Date.now();
+                
+                // Professional Prompt Engineering: Automatically enhancing quality behind the scenes
+                const enhancedPrompt = `${val}, dynamic lighting, masterpiece, photorealistic, cinematic composition, Diaz orange ecosystem color theme`;
+                
+                // Using Pollinations Flux/Turbo Node
+                const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(enhancedPrompt)}?width=1024&height=1024&seed=${seed}&model=flux&nologo=true`;
+
+                const imgMsgWrapper = document.createElement('div');
+                imgMsgWrapper.className = 'stream-item ai-item';
+                
+                // Initialize Art Placeholder structure
+                imgMsgWrapper.innerHTML = `<i class="fas fa-palette"></i> <b>Initializing Dynamic Art:</b> "${val}"<br>
+                                            <div class="image-display-wrapper">
+                                                <div class="loader-overlay"><i class="fas fa-atom fa-spin fa-2x"></i><br><br>Processing Art Core...</div>
+                                                <img src="${imageUrl}" class="ai-image" onload="showImage(this)" onerror="handleError(this)">
+                                            </div>`;
+                unifiedStream.appendChild(imgMsgWrapper);
+            } else {
+                // Professional Text Response Strategy
+                try {
+                    const systemPrompt = "You are Think AI Pro, an advanced unified assistant developed by DIAZ. Reply concise and helpful.";
+                    const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(systemPrompt + " User: " + val)}`);
+                    const data = await response.text();
+                    appendStreamItem(data, 'ai-item');
+                } catch (error) {
+                    appendStreamItem("Core connectivity issue detected. Please retry.", 'ai-item');
+                }
+            }
+
+            procIndicator.style.display = "none"; // Hide loading...
+            scrollToBottom();
+        }
+
+        // Logic to show image after stable load
+        function showImage(img) {
+            img.classList.add('visible'); // Smooth fade-in
+            img.previousElementSibling.style.display = 'none'; // Hide loader
+            scrollToBottom();
+        }
+
+        function handleError(img) {
+            const overlay = img.previousElementSibling;
+            overlay.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error Processing.';
+            overlay.style.color = '#ff4444';
+            scrollToBottom();
+        }
+
+        // Logic to append text messages
+        function appendStreamItem(text, className) {
+            const div = document.createElement('div');
+            div.className = `stream-item ${className}`;
+            div.innerText = text;
+            unifiedStream.appendChild(div);
+            scrollToBottom();
+        }
+
+        function handleKeyPress(e) { if (e.key === 'Enter') sendMessage(); }
+    </script>
+</body>
+</html>
